@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10131b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GameLog">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>GameLog - ゲーム記録</title>
+  <style>
+    :root{color-scheme:dark;--bg:#10131b;--panel:#191e29;--panel2:#222938;--text:#f4f6fb;--muted:#a3adbf;--line:#30394a;--accent:#a78bfa;--accent2:#7c5ce0}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
+    button,input,textarea,select{font:inherit} button{cursor:pointer}
+    .wrap{max-width:760px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+    .brand{font-weight:850;font-size:22px;letter-spacing:.2px}.brand span{color:var(--accent)}
+    .sub{font-size:12px;color:var(--muted);margin-top:4px}
+    .top-actions{display:flex;gap:8px}.iconbtn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:10px 12px}
+    .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+    .stat{background:linear-gradient(145deg,#202738,#171c27);border:1px solid var(--line);border-radius:16px;padding:13px}
+    .stat b{font-size:22px;display:block}.stat small{color:var(--muted);font-size:11px}
+    .toolbar{display:flex;gap:9px;margin:15px 0}.search{flex:1;min-width:0}
+    input,textarea,select{width:100%;background:#111722;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);outline:none}
+    input:focus,textarea:focus,select:focus{border-color:var(--accent)} textarea{min-height:100px;resize:vertical}
+    .primary{background:var(--accent2);border:0;color:white;border-radius:12px;padding:12px 16px;font-weight:700}
+    .secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 13px}
+    .sectionhead{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 12px}.sectionhead h2{font-size:16px;margin:0}
+    .count{font-size:12px;color:var(--muted)}
+    .list{display:grid;gap:11px}
+    .game{display:grid;grid-template-columns:82px 1fr auto;gap:13px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:11px}
+    .cover{width:82px;height:108px;border-radius:9px;object-fit:cover;background:linear-gradient(135deg,#303b52,#171c27);display:flex;align-items:center;justify-content:center;color:#8e9ab0;font-size:11px;text-align:center;overflow:hidden}
+    .cover img{width:100%;height:100%;object-fit:cover}
+    .gtitle{font-weight:750;font-size:15px;line-height:1.35;margin-bottom:5px;overflow-wrap:anywhere}
+    .meta{font-size:11px;color:var(--muted);margin-bottom:8px}
+    .rating{display:inline-flex;align-items:center;justify-content:center;min-width:30px;padding:4px 8px;border-radius:7px;font-size:12px;font-weight:850;background:#3a2e58;color:#d9caff}
+    .review-preview{font-size:12px;color:#c1c9d7;margin-top:7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .dots{border:0;background:transparent;color:var(--muted);font-size:22px;padding:5px}
+    .empty{border:1px dashed #465168;border-radius:16px;text-align:center;padding:38px 18px;color:var(--muted)}
+    .empty strong{display:block;color:var(--text);margin:10px 0 5px}
+    .fab{position:fixed;right:max(20px,calc((100vw - 760px)/2 + 20px));bottom:calc(22px + env(safe-area-inset-bottom));border:0;border-radius:999px;background:var(--accent2);color:white;padding:15px 20px;font-weight:800;box-shadow:0 8px 28px #0008}
+    .modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:5;padding:12px}
+    .modal.show{display:flex}.sheet{width:min(100%,620px);max-height:92dvh;overflow:auto;background:#1a202c;border:1px solid var(--line);border-radius:22px;padding:20px 17px calc(20px + env(safe-area-inset-bottom));box-shadow:0 15px 60px #0009}
+    .sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.sheethead h2{margin:0;font-size:18px}
+    .x{background:transparent;border:0;color:var(--muted);font-size:25px}
+    .field{margin:13px 0}.field label{display:block;font-size:12px;color:#c4ccda;margin-bottom:7px;font-weight:650}
+    .twocol{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .grades{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+    .grade{padding:12px 0;border-radius:10px;border:1px solid var(--line);background:#111722;color:var(--muted);font-weight:850}
+    .grade.selected{background:#4c397b;border-color:#b49aff;color:white}
+    .formactions{display:flex;gap:9px;margin-top:20px}.formactions button{flex:1}
+    .detailcover{width:100%;height:190px;object-fit:contain;background:#111722;border-radius:12px;margin-bottom:12px}
+    .hint{font-size:11px;color:var(--muted);line-height:1.6}
+    .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#e9e6f6;color:#211b30;padding:10px 16px;border-radius:99px;font-size:13px;font-weight:700;display:none;z-index:10;white-space:nowrap}
+    @media(min-width:600px){.modal{align-items:center}.game{grid-template-columns:90px 1fr auto}.cover{width:90px;height:118px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="brand">GAME<span>LOG</span></div><div class="sub">遊んだゲームを、自分だけのライブラリに。</div></div>
+    <div class="top-actions"><button class="iconbtn" id="exportBtn" aria-label="バックアップ">↑</button><button class="iconbtn" id="importBtn" aria-label="復元">↓</button><input type="file" id="importFile" accept="application/json" hidden></div>
+  </header>
+  <section class="summary">
+    <div class="stat"><b id="total">0</b><small>登録タイトル</small></div>
+    <div class="stat"><b id="topGrade">—</b><small>最高評価</small></div>
+    <div class="stat"><b id="avgGrade">—</b><small>平均評価</small></div>
+  </section>
+  <div class="toolbar"><input class="search" id="search" placeholder="タイトルを検索"><select id="sort" style="width:118px"><option value="new">新しい順</option><option value="old">古い順</option><option value="grade">評価順</option><option value="title">タイトル順</option></select></div>
+  <div class="sectionhead"><h2>マイライブラリ</h2><span class="count" id="count">0件</span></div>
+  <main class="list" id="list"></main>
+</div>
+<button class="fab" id="addBtn">＋ ゲームを記録</button>
+
+<div class="modal" id="editModal">
+ <div class="sheet">
+  <div class="sheethead"><h2 id="modalTitle">ゲームを記録</h2><button class="x" id="closeModal">×</button></div>
+  <form id="gameForm">
+   <input type="hidden" id="gameId">
+   <div class="field"><label for="title">ゲームタイトル *</label><input id="title" required maxlength="100" placeholder="例：ゼルダの伝説 ティアーズ オブ ザ キングダム"></div>
+   <div class="twocol">
+    <div class="field"><label for="platform">プラットフォーム</label><input id="platform" placeholder="例：Nintendo Switch"></div>
+    <div class="field"><label for="playedAt">プレイ日</label><input id="playedAt" type="date"></div>
+   </div>
+   <div class="field"><label for="coverUrl">パッケージ画像URL</label><input id="coverUrl" type="url" placeholder="https://..."><div class="hint">画像のURLを貼り付けると、一覧にパッケージ画像が表示されます。画像を長押しして「写真に追加」した画像などを直接選ぶ機能は今後追加できます。</div></div>
+   <div class="field"><label>自分の評価</label><div class="grades" id="grades"><button type="button" class="grade" data-grade="S">S</button><button type="button" class="grade" data-grade="A">A</button><button type="button" class="grade" data-grade="B">B</button><button type="button" class="grade" data-grade="C">C</button><button type="button" class="grade" data-grade="D">D</button></div></div>
+   <div class="field"><label for="review">レビュー・感想</label><textarea id="review" placeholder="ストーリー、操作性、印象に残ったところなど…"></textarea></div>
+   <div class="formactions"><button type="button" class="secondary" id="cancelBtn">キャンセル</button><button type="submit" class="primary">保存する</button></div>
+  </form>
+ </div>
+</div>
+<div class="modal" id="detailModal"><div class="sheet"><div class="sheethead"><h2>ゲーム詳細</h2><button class="x" id="closeDetail">×</button></div><div id="detailContent"></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='gamelog_records_v1';
+let games=load(), selectedGrade='';
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function save(){localStorage.setItem(KEY,JSON.stringify(games));render()}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function gradeNum(g){return ({S:5,A:4,B:3,C:2,D:1})[g]||0}
+function dateFmt(s){if(!s)return 'プレイ日未設定';const d=new Date(s+'T00:00:00');return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2100)}
+function render(){
+ const q=document.getElementById('search').value.toLowerCase(), sort=document.getElementById('sort').value;
+ let arr=games.filter(g=>g.title.toLowerCase().includes(q));
+ arr.sort((a,b)=>sort==='old'?(a.playedAt||'').localeCompare(b.playedAt||''):sort==='grade'?gradeNum(b.grade)-gradeNum(a.grade):sort==='title'?a.title.localeCompare(b.title,'ja'):(b.createdAt||'').localeCompare(a.createdAt||''));
+ document.getElementById('total').textContent=games.length;document.getElementById('count').textContent=arr.length+'件';
+ const nums=games.map(g=>gradeNum(g.grade)).filter(Boolean);document.getElementById('topGrade').textContent=games.some(g=>g.grade==='S')?'S':games.some(g=>g.grade)?games.find(g=>g.grade)?.grade:'—';
+ document.getElementById('avgGrade').textContent=nums.length?(nums.reduce((a,b)=>a+b,0)/nums.length).toFixed(1)+'/5':'—';
+ const list=document.getElementById('list');
+ if(!arr.length){list.innerHTML=`<div class="empty"><div style="font-size:30px">🎮</div><strong>${games.length?'検索結果がありません':'まだゲームが登録されていません'}</strong><span>${games.length?'別のキーワードで検索してみてください':'最初の1本を記録してみましょう。'}</span></div>`;return}
+ list.innerHTML=arr.map(g=>`<article class="game" data-id="${g.id}">
+  <div class="cover">${g.coverUrl?`<img src="${esc(g.coverUrl)}" alt="${esc(g.title)}のパッケージ" onerror="this.parentNode.textContent='画像なし'">`:'🎮'}</div>
+  <div><div class="gtitle">${esc(g.title)}</div><div class="meta">${esc(g.platform||'機種未設定')} ・ ${dateFmt(g.playedAt)}</div>${g.grade?`<span class="rating">${g.grade}評価</span>`:''}${g.review?`<div class="review-preview">${esc(g.review)}</div>`:''}</div>
+  <button class="dots" aria-label="詳細">›</button>
+ </article>`).join('');
+ list.querySelectorAll('.game').forEach(el=>el.addEventListener('click',()=>showDetail(el.dataset.id)));
+}
+function openForm(g){document.getElementById('gameForm').reset();document.getElementById('gameId').value=g?.id||'';document.getElementById('modalTitle').textContent=g?'記録を編集':'ゲームを記録';document.getElementById('title').value=g?.title||'';document.getElementById('platform').value=g?.platform||'';document.getElementById('playedAt').value=g?.playedAt||new Date().toISOString().slice(0,10);document.getElementById('coverUrl').value=g?.coverUrl||'';document.getElementById('review').value=g?.review||'';setGrade(g?.grade||'');document.getElementById('editModal').classList.add('show')}
+function setGrade(v){selectedGrade=v;document.querySelectorAll('.grade').forEach(b=>b.classList.toggle('selected',b.dataset.grade===v))}
+function closeForm(){document.getElementById('editModal').classList.remove('show')}
+function showDetail(id){const g=games.find(x=>x.id===id);if(!g)return;document.getElementById('detailContent').innerHTML=`${g.coverUrl?`<img class="detailcover" src="${esc(g.coverUrl)}" alt="">`:''}<h3>${esc(g.title)}</h3><p class="meta">${esc(g.platform||'機種未設定')} ・ ${dateFmt(g.playedAt)}</p><p>${g.grade?`<span class="rating">${g.grade}評価</span>`:'評価なし'}</p><p style="white-space:pre-wrap;line-height:1.7">${esc(g.review||'レビューはまだありません。')}</p><div class="formactions"><button class="secondary" id="deleteGame">削除</button><button class="primary" id="editGame">編集</button></div>`;document.getElementById('detailModal').classList.add('show');document.getElementById('deleteGame').onclick=()=>{if(confirm('この記録を削除しますか？')){games=games.filter(x=>x.id!==id);save();document.getElementById('detailModal').classList.remove('show')}};document.getElementById('editGame').onclick=()=>{document.getElementById('detailModal').classList.remove('show');openForm(g)}}
+document.getElementById('addBtn').onclick=()=>openForm();document.getElementById('closeModal').onclick=closeForm;document.getElementById('cancelBtn').onclick=closeForm;document.getElementById('closeDetail').onclick=()=>document.getElementById('detailModal').classList.remove('show');
+document.querySelectorAll('.grade').forEach(b=>b.onclick=()=>setGrade(b.dataset.grade));
+document.getElementById('gameForm').onsubmit=e=>{e.preventDefault();const id=document.getElementById('gameId').value;const old=games.find(g=>g.id===id);const g={id:id||crypto.randomUUID(),title:document.getElementById('title').value.trim(),platform:document.getElementById('platform').value.trim(),playedAt:document.getElementById('playedAt').value,coverUrl:document.getElementById('coverUrl').value.trim(),grade:selectedGrade,review:document.getElementById('review').value.trim(),createdAt:old?.createdAt||new Date().toISOString()};if(old)games=games.map(x=>x.id===id?g:x);else games.unshift(g);save();closeForm();toast('記録を保存しました')};
+document.getElementById('search').oninput=render;document.getElementById('sort').onchange=render;
+document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(games,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gamelog-backup.json';a.click();URL.revokeObjectURL(a.href);toast('バックアップを作成しました')};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data))throw Error();if(confirm('現在の記録をバックアップ内容で置き換えますか？')){games=data;save();toast('復元しました')}}catch{alert('バックアップファイルを読み込めませんでした')}e.target.value=''};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>
